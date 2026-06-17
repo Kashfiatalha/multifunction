@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Marine Loading Calculator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#2563eb;--blue-l:#eff6ff;--blue-m:#dbeafe;--blue-d:#1d4ed8;
+  --green:#16a34a;--green-l:#f0fdf4;--green-m:#dcfce7;
+  --red:#dc2626;--red-l:#fef2f2;--red-m:#fecaca;
+  --amber:#d97706;--amber-l:#fffbeb;--amber-m:#fde68a;
+  --purple:#7c3aed;--purple-l:#f5f3ff;--purple-m:#ede9fe;
+  --gray1:#f8fafc;--gray2:#f1f5f9;--gray4:#94a3b8;--gray5:#64748b;--gray6:#1e293b;
+  --border:#e2e8f0;--r:10px;--r-lg:14px;--shadow:0 1px 3px rgba(0,0,0,.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--gray1);color:var(--gray6);min-height:100vh;padding:0 0 80px}
+.sec{display:none;max-width:480px;margin:0 auto;padding:14px 12px}
+.sec.active{display:block}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:10px 14px;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center}
+.topbar-title{font-size:16px;font-weight:700;color:var(--gray6)}
+.topbar-sub{font-size:10px;color:var(--gray4);margin-top:1px}
+.subtabs{background:#fff;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;position:sticky;top:52px;z-index:49}
+.subtabs::-webkit-scrollbar{display:none}
+.stab{flex-shrink:0;padding:9px 16px;font-size:12px;font-weight:600;color:var(--gray4);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap}
+.stab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+.nbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 5px;cursor:pointer;font-size:9px;font-weight:600;color:var(--gray4);border:none;background:none;font-family:inherit}
+.nbtn.active{color:var(--blue)}
+.nicon{font-size:20px;line-height:1}
+.card{background:#fff;border-radius:var(--r-lg);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.ct{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--blue);margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.ct::before{content:'';width:3px;height:12px;background:var(--blue);border-radius:2px}
+.fg{margin-bottom:10px}.fg:last-child{margin-bottom:0}
+label{display:block;font-size:11px;font-weight:600;color:var(--gray5);margin-bottom:4px}
+.opt{font-weight:400;color:var(--gray4)}
+input,select,textarea{width:100%;border:1.5px solid var(--border);border-radius:var(--r);padding:9px 11px;font-size:14px;color:var(--gray6);font-family:inherit;background:#fff;outline:none;-webkit-appearance:none;font-weight:500;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath fill='%2394a3b8' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:28px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chips.c2{grid-template-columns:repeat(2,1fr)}.chips.c3{grid-template-columns:repeat(3,1fr)}
+.chip{border-radius:8px;padding:8px 4px;text-align:center;border:1px solid transparent}
+.chip .cl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;opacity:.8}
+.chip .cv{font-size:12px;font-weight:800;line-height:1.2;word-break:break-all}
+.chip .cu{font-size:8px;font-weight:500;margin-top:2px;opacity:.65}
+.chip.blue{background:var(--blue-l);border-color:var(--blue-m)}.chip.blue .cl{color:var(--blue)}.chip.blue .cv{color:#1d4ed8}
+.chip.green{background:var(--green-l);border-color:var(--green-m)}.chip.green .cl{color:var(--green)}.chip.green .cv{color:#15803d}
+.chip.amber{background:var(--amber-l);border-color:var(--amber-m)}.chip.amber .cl{color:var(--amber)}.chip.amber .cv{color:#b45309}
+.chip.red{background:var(--red-l);border-color:var(--red-m)}.chip.red .cl{color:var(--red)}.chip.red .cv{color:#b91c1c}
+.chip.purple{background:var(--purple-l);border-color:var(--purple-m)}.chip.purple .cl{color:var(--purple)}.chip.purple .cv{color:#6d28d9}
+.chip.gray{background:var(--gray2,#f1f5f9);border-color:var(--border)}.chip.gray .cl{color:var(--gray5)}.chip.gray .cv{color:var(--gray6)}
+.chip.dark{background:var(--gray6)}.chip.dark .cl{color:#94a3b8}.chip.dark .cv{color:#fff}.chip.dark .cu{color:#94a3b8}
+.hero{background:var(--blue);border-radius:var(--r-lg);padding:14px;margin-bottom:10px}
+.hero .hl{font-size:9px;font-weight:700;color:#bfdbfe;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.hero .hv{font-size:20px;font-weight:800;color:#fff}.hero .hu{font-size:10px;color:#bfdbfe;margin-top:2px}
+.hero-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;border:none;border-radius:var(--r);padding:11px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.bp{background:var(--blue);color:#fff}.bp:active{background:var(--blue-d)}
+.bg{background:var(--green-l);color:var(--green);border:1.5px solid var(--green-m)}
+.bsm{padding:6px 12px;font-size:12px;border-radius:8px;width:auto;font-weight:600;border:none;cursor:pointer;font-family:inherit}
+.bgh{background:var(--gray2,#f1f5f9);color:var(--gray6);border:1px solid var(--border)}
+.brs{background:var(--red-l);color:var(--red);border:1px solid var(--red-m)}
+.alert{border-radius:var(--r);padding:10px 12px;font-size:12px;font-weight:500;display:flex;gap:8px;align-items:flex-start;line-height:1.5;margin-top:8px}
+.alert.green{background:var(--green-l);color:#166534;border:1.5px solid var(--green-m)}
+.alert.red{background:var(--red-l);color:#991b1b;border:1.5px solid var(--red-m)}
+.alert.amber{background:var(--amber-l);color:#92400e;border:1.5px solid var(--amber-m)}
+.alert.blue{background:var(--blue-l);color:#1e40af;border:1.5px solid var(--blue-m)}
+.bwrap{margin:8px 0 4px}
+.bhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.blbl{font-size:10px;font-weight:700;color:var(--gray5);text-transform:uppercase}
+.bpct{font-size:18px;font-weight:800}
+.btrack{background:var(--gray2,#f1f5f9);border-radius:20px;height:10px;position:relative}
+.bfill{height:10px;border-radius:20px;position:absolute;top:0;left:0;transition:width .3s,background .3s}
+.bmark{position:absolute;top:-3px;width:2px;height:16px;border-radius:2px;background:var(--border)}
+.bticks{display:flex;justify-content:space-between;font-size:9px;color:var(--gray4);margin-top:4px}
+.mtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.mtab{padding:10px;border-radius:var(--r);font-size:13px;font-weight:700;text-align:center;cursor:pointer;border:1.5px solid var(--border);background:var(--gray2,#f1f5f9);color:var(--gray5)}
+.mtab.al{background:var(--blue-l);color:var(--blue);border-color:var(--blue)}
+.mtab.ad{background:var(--amber-l);color:var(--amber);border-color:var(--amber)}
+.dbi{background:#fff;border-radius:var(--r);padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.dbin{font-size:14px;font-weight:700;color:var(--gray6)}
+.dbis{font-size:12px;color:var(--gray4);margin-top:2px}
+.dbac{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.edp{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.ei{border:1.5px solid var(--blue-m);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--gray6);font-family:inherit;font-weight:500;background:var(--blue-l);width:100%;outline:none;-webkit-appearance:none}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tb{padding:9px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--gray2,#f1f5f9);color:var(--gray5);text-align:center}
+.tb.tno{background:#fff8ed;color:#92400e;border-color:#fbbf24}
+.tb.tyes{background:var(--green-l);color:#166534;border-color:#86efac}
+.ctbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.ctbl th{background:var(--gray2,#f1f5f9);color:var(--gray5);padding:6px 8px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase}
+.ctbl td{padding:6px 8px;border-top:1px solid var(--border);color:var(--gray6);font-weight:500}
+.div{border:none;border-top:1px solid var(--border);margin:10px 0}
+.empty{text-align:center;padding:24px;color:var(--gray4);font-size:13px}
+.hint{font-size:11px;color:var(--gray4);margin-bottom:8px;line-height:1.5}
+.max95{background:var(--green-l);border:1px solid var(--green-m);border-radius:var(--r);padding:9px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--gray6);color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;font-weight:600;z-index:999;display:none;white-space:nowrap;box-shadow:var(--shadow)}
+.epanel{background:var(--gray6);border-radius:var(--r-lg);padding:14px;margin-bottom:10px}
+.elbl{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.einp{border:1.5px solid #334155;border-radius:var(--r);padding:9px 11px;font-size:14px;color:#fff;background:#1e293b;outline:none;font-family:inherit;font-weight:600;width:100%;-webkit-appearance:none}
+.einp:focus{border-color:#60a5fa}
+.eout{background:#1e293b;border:1.5px solid #334155;border-radius:var(--r);padding:9px 11px;font-size:14px;font-weight:700;color:#34d399;min-height:40px;display:flex;align-items:center}
+.sr{display:grid;grid-template-columns:3fr 1fr 1fr;gap:5px;align-items:stretch}
+.si{border:1.5px solid var(--border);border-radius:var(--r);padding:9px 8px;font-size:14px;font-weight:700;color:var(--gray6);outline:none;font-family:inherit;width:100%;-webkit-appearance:none;background:#fff;text-align:center}
+.si:focus{border-color:var(--blue)}
+.sc{background:var(--blue);border-radius:var(--r);padding:5px 2px;text-align:center}
+.sc .sl{font-size:8px;font-weight:700;color:#bfdbfe;letter-spacing:.2px}
+.sc .sv{font-size:11px;font-weight:800;color:#fff;margin-top:2px}
+.ghs-wrap{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ghs-i{text-align:center;width:54px}
+.ghs-i span{font-size:8px;color:var(--gray4);font-weight:600;display:block;margin-top:2px}
+.pc{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;font-size:13px;font-weight:500;color:var(--gray6)}
+.pc:last-child{border-bottom:none}
+.pc input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);cursor:pointer;flex-shrink:0}
+.lsb{background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--r);padding:7px 14px;font-size:12px;font-weight:600;color:var(--blue);cursor:pointer;width:100%;font-family:inherit;margin-bottom:10px}
+.sp{background:var(--gray1,#f8fafc);border-radius:var(--r);padding:10px;border:1px solid var(--border);margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="topbar"><div class="topbar-title" id="topT">⚗️ Isotank</div><div class="topbar-sub" id="topS">Loading Calculator</div></div>
+<div class="subtabs" id="subtabs"></div>
+
+<!-- ══ ISO: CALCULATOR ══ -->
+<div class="sec active" id="s-iso-calc">
+  <div class="card">
+    <div class="ct">Tank & Product</div>
+    <div class="r2" style="margin-bottom:10px">
+      <div class="fg" style="margin-bottom:0"><label>Capacity (L)</label><input id="iCap" type="number" placeholder="24000" oninput="iUpd();iCalc()"/></div>
+      <div class="fg" style="margin-bottom:0"><label>Density (kg/L)</label><input id="iDens" type="number" step="0.001" placeholder="0.906" oninput="iUpd();iCalc()"/></div>
+    </div>
+    <button class="lsb" onclick="togIS()" id="iSB">📂 Load from Saved ▾</button>
+    <div id="iSP" style="display:none" class="sp">
+      <div class="r2"><div class="fg" style="margin-bottom:0"><label>Isotank</label><select id="iSelT" onchange="onIT()"><option value="">--</option></select></div><div class="fg" style="margin-bottom:0"><label>Product</label><select id="iSelP" onchange="onIP()"><option value="">--</option></select></div></div>
+    </div>
+    <div class="max95" id="iM95" style="display:none">
+      <div><div style="font-size:11px;font-weight:600;color:var(--green)">⚡ Max @95%</div><div style="font-size:11px;color:var(--green);margin-top:2px" id="iM95s"></div></div>
+      <div style="font-size:15px;font-weight:800;color:#15803d" id="iM95v">—</div>
+    </div>
+    <div class="fg" style="margin-bottom:0"><label>Loading Quantity (KG)</label>
+      <div class="sr"><input class="si" id="iKG" type="number" step="1" placeholder="Enter KG" oninput="iCalc()"/>
+        <div class="sc"><div class="sl">BLS</div><div class="sv" id="iBLS">—</div></div>
+        <div class="sc"><div class="sl">FILL%</div><div class="sv" id="iFP">—</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="iRes" style="display:none">
+    <div style="background:var(--amber-l);border:1px solid var(--amber-m);border-radius:var(--r-lg);padding:14px;margin-bottom:10px">
+      <div style="font-size:10px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px">🌡 Temperature Correction (VAC)</div>
+      <div class="r2" style="margin-bottom:8px"><div class="fg" style="margin-bottom:0"><label>Obs Temp (°C)</label><input id="iOT" type="number" step="0.1" placeholder="30" oninput="iVAC()"/></div><div class="fg" style="margin-bottom:0"><label>Ref Temp (°C)</label><input id="iRT" type="number" step="0.1" value="15" oninput="iVAC()"/></div></div>
+      <div class="chips c2"><div class="chip amber"><div class="cl">VCF</div><div class="cv" id="iVCF">—</div></div><div class="chip amber"><div class="cl">L-VAC</div><div class="cv" id="iVL">—</div><div class="cu">L</div></div></div>
+    </div>
+    <div class="card" style="margin-bottom:10px">
+      <div class="bwrap"><div class="bhead"><span class="blbl">Fill Level</span><span class="bpct" id="iBPct">—%</span></div>
+        <div class="btrack"><div class="bfill" id="iBF" style="width:0%"></div><div class="bmark" style="left:20%"></div><div class="bmark" style="left:80%"></div></div>
+        <div class="bticks"><span>0%</span><span>20%</span><span>50%</span><span>80%</span><span>100%</span></div>
+      </div>
+      <div class="alert" id="iRule"></div>
+    </div>
+    <div class="chips" style="margin-bottom:10px">
+      <div class="chip blue"><div class="cl">MT</div><div class="cv" id="iMT">—</div></div>
+      <div class="chip blue"><div class="cl">Fill%</div><div class="cv" id="iFill">—</div></div>
+      <div class="chip gray"><div class="cl">L-OBS</div><div class="cv" id="iLOBS">—</div></div>
+      <div class="chip gray"><div class="cl">BLS-OBS</div><div class="cv" id="iBBLS">—</div></div>
+    </div>
+    <div class="card" id="iPInfo" style="display:none">
+      <div class="ct">Product Info</div>
+      <div class="chips c3" style="margin-bottom:8px"><div class="chip gray"><div class="cl">UN Number</div><div class="cv" id="iPUN">—</div></div><div class="chip gray"><div class="cl">Flash Point</div><div class="cv" id="iPFP">—</div></div><div class="chip gray"><div class="cl">Haz Class</div><div class="cv" id="iPHC">—</div></div></div>
+      <div class="ghs-wrap" id="iGHS"></div>
+    </div>
+    <button class="btn bg" onclick="expIPDF()" style="margin-bottom:8px">📄 Export PDF</button>
+    <div style="text-align:center;font-size:10px;color:var(--gray4)" id="iTS"></div>
+  </div>
+  <div class="epanel">
+    <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:10px">⏱ ETA CALCULATOR</div>
+    <div class="r2" style="gap:8px;margin-bottom:8px"><div><div class="elbl">Flow Rate (m³/hr)</div><input class="einp" id="iEF" type="number" step="0.1" placeholder="80" oninput="iETA()"/></div><div><div class="elbl">Quantity (m³)</div><input class="einp" id="iEQ" type="number" step="0.1" placeholder="24" oninput="iETA()"/></div></div>
+    <div class="r2" style="gap:8px;margin-bottom:8px"><div><div class="elbl">Start Date</div><input class="einp" id="iED" type="date" oninput="iETA()"/></div><div><div class="elbl">Start Time</div><input class="einp" id="iET" type="time" oninput="iETA()"/></div></div>
+    <div class="r2" style="gap:8px"><div><div class="elbl">Finish</div><div class="eout" id="iEFin">—</div></div><div><div class="elbl">Duration</div><div class="eout" id="iEDur">—</div></div></div>
+  </div>
+</div>
+
+<!-- ══ ISO: VESSEL ══ -->
+<div class="sec" id="s-iso-vessel">
+  <div class="mtabs"><div class="mtab al" id="vtL" onclick="setVM('load')">🟢 Loading</div><div class="mtab" id="vtD" onclick="setVM('disch')">🟠 Discharge</div></div>
+  <div class="card">
+    <div class="ct" id="vCT">Loading Calculator</div>
+    <div class="r2" style="margin-bottom:8px"><div class="fg" style="margin-bottom:0"><label>Tank Cap (m³)</label><input id="vCap" type="number" step="0.1" placeholder="1200" oninput="vCalc()"/></div><div class="fg" style="margin-bottom:0"><label>Density (kg/L)</label><input id="vDens" type="number" step="0.001" placeholder="0.906" oninput="vCalc()"/></div></div>
+    <button class="lsb" onclick="togVS()" id="vSB">📂 Load from Saved ▾</button>
+    <div id="vSP" style="display:none" class="sp">
+      <div class="r2" style="margin-bottom:8px"><div class="fg" style="margin-bottom:0"><label>Vessel</label><select id="vSelV" onchange="onVV()"><option value="">--</option></select></div><div class="fg" style="margin-bottom:0"><label>Tank</label><select id="vSelT" onchange="onVT()"><option value="">--</option></select></div></div>
+      <div class="fg" style="margin-bottom:0"><label>Product</label><select id="vSelP" onchange="onVP()"><option value="">--</option></select></div>
+    </div>
+    <div class="r2" style="margin-bottom:8px"><div class="fg" style="margin-bottom:0"><label id="vRL">ROB (m³)</label><input id="vROB" type="number" step="0.01" placeholder="0" value="0" oninput="vCalc()"/></div><div class="fg" style="margin-bottom:0"><label id="vNL">Nomination (MT)</label><input id="vNom" type="number" step="0.1" placeholder="900" oninput="vCalc()"/></div></div>
+    <div class="fg" style="margin-bottom:0"><label>Flow Rate (m³/hr)</label><input id="vFlow" type="number" step="0.1" placeholder="200" oninput="vCalc()"/></div>
+  </div>
+  <div id="vRes" style="display:none">
+    <div class="hero"><div class="hero-g"><div><div class="hl" id="vHL1">Net to Load</div><div class="hv" id="vHV1">—</div><div class="hu">MT</div></div><div><div class="hl" id="vHL2">Net to Load</div><div class="hv" id="vHV2">—</div><div class="hu">m³</div></div></div></div>
+    <div class="chips" style="margin-bottom:10px">
+      <div class="chip green"><div class="cl">Max@98%</div><div class="cv" id="v98">—</div><div class="cu">MT</div></div>
+      <div class="chip blue"><div class="cl">Max@95%</div><div class="cv" id="v95">—</div><div class="cu">MT</div></div>
+      <div class="chip amber"><div class="cl" id="vRL2">ROB</div><div class="cv" id="vRV">—</div><div class="cu">m³</div></div>
+      <div class="chip gray"><div class="cl">Cap</div><div class="cv" id="vCV">—</div><div class="cu">m³</div></div>
+      <div class="chip green"><div class="cl">After m³</div><div class="cv" id="vAM3">—</div></div>
+      <div class="chip blue"><div class="cl">After MT</div><div class="cv" id="vAMT">—</div></div>
+      <div class="chip purple"><div class="cl">Fill%</div><div class="cv" id="vFP">—</div></div>
+      <div class="chip gray"><div class="cl">Status</div><div class="cv" id="vSt">—</div></div>
+    </div>
+    <div class="card" style="margin-bottom:10px">
+      <div class="bwrap"><div class="bhead"><span class="blbl" id="vBL">Fill After</span><span class="bpct" id="vBPct">—%</span></div>
+        <div class="btrack"><div class="bfill" id="vBF" style="width:0%"></div><div class="bmark" style="left:95%"></div><div class="bmark" style="left:98%"></div></div>
+        <div class="bticks"><span>0%</span><span>50%</span><span>95%</span><span>98%</span><span>100%</span></div>
+      </div>
+      <div class="alert" id="vAl" style="display:none"></div>
+    </div>
+    <button onclick="togVP()" id="vPB" style="background:var(--purple-l);border:1px solid var(--purple-m);border-radius:var(--r);padding:8px;font-size:12px;font-weight:600;color:var(--purple);cursor:pointer;width:100%;font-family:inherit;margin-bottom:10px">🚛 Isotank Distribution ▾</button>
+    <div id="vPC" style="display:none" class="card">
+      <div class="ct">Isotank Distribution Plan</div>
+      <div class="r2" style="margin-bottom:8px"><div class="fg" style="margin-bottom:0"><label>Isotank Cap (L)</label><input id="vPlC" type="number" placeholder="24000" oninput="vPlan()"/></div><div class="fg" style="margin-bottom:0"><label>Fill Target</label><select id="vPlP" onchange="vPlan()"><option value="95">95%</option><option value="98">98%</option><option value="90">90%</option></select></div></div>
+      <div id="vPR"></div>
+    </div>
+    <div class="epanel">
+      <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:10px">⏱ ETA</div>
+      <div class="r2" style="gap:8px;margin-bottom:8px"><div><div class="elbl">Start Date</div><input class="einp" id="vED" type="date" oninput="vCalc()"/></div><div><div class="elbl">Start Time</div><input class="einp" id="vET" type="time" oninput="vCalc()"/></div></div>
+      <div class="r2" style="gap:8px"><div><div class="elbl">Finish</div><div class="eout" id="vEF">—</div></div><div><div class="elbl">Duration</div><div class="eout" id="vED2">—</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ISO: DATABASE ══ -->
+<div class="sec" id="s-iso-db">
+  <div style="display:flex;gap:6px;margin-bottom:12px">
+    <div id="dbt-it" onclick="switchDB('it')" style="flex:1;text-align:center;padding:8px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff">🛢 Isotanks</div>
+    <div id="dbt-ve" onclick="switchDB('ve')" style="flex:1;text-align:center;padding:8px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:var(--gray2,#f1f5f9);color:var(--gray5)">🚢 Vessels</div>
+    <div id="dbt-pr" onclick="switchDB('pr')" style="flex:1;text-align:center;padding:8px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:var(--gray2,#f1f5f9);color:var(--gray5)">🧪 Products</div>
+  </div>
+  <div id="dbp-it">
+    <div class="card"><div class="ct">Add Isotank</div>
+      <div class="r2"><div class="fg"><label>Tank Number</label><input id="nITN" placeholder="BTMU1234567"/></div><div class="fg"><label>Capacity (L)</label><input id="nITC" type="number" placeholder="24000"/></div></div>
+      <div class="fg" style="margin-bottom:0"><label>Baffle?</label><div class="tg"><div class="tb tno" id="ibno" onclick="setIB(false)">✗ Non-Baffle</div><div class="tb" id="ibyes" onclick="setIB(true)">✓ Baffle</div></div></div>
+      <button class="btn bp" onclick="addIT()" style="margin-top:10px">+ Add Isotank</button>
+    </div><div id="iTL"></div>
+  </div>
+  <div id="dbp-ve" style="display:none">
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <div id="vt-v" onclick="switchVT('v')" style="flex:1;text-align:center;padding:8px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff">🚢 Vessels</div>
+      <div id="vt-t" onclick="switchVT('t')" style="flex:1;text-align:center;padding:8px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:var(--gray2,#f1f5f9);color:var(--gray5)">🛢 Tanks</div>
+    </div>
+    <div id="vp-v"><div class="card"><div class="fg"><label>Vessel Name</label><input id="nVN" placeholder="MT Pioneer"/></div><button class="btn bp" onclick="addVes()">+ Add Vessel</button></div><div id="vesList"></div></div>
+    <div id="vp-t" style="display:none"><div class="card"><div class="fg"><label>Select Vessel</label><select id="nVTV"><option value="">-- Select --</option></select></div><div class="r2"><div class="fg" style="margin-bottom:0"><label>Tank Name</label><input id="nVTN" placeholder="1P, 1S…"/></div><div class="fg" style="margin-bottom:0"><label>Cap (m³)</label><input id="nVTC" type="number" placeholder="500"/></div></div><button class="btn bp" onclick="addVT()" style="margin-top:10px">+ Add Tank</button></div><div id="vtList"></div></div>
+  </div>
+  <div id="dbp-pr" style="display:none">
+    <div class="card"><div class="ct">Add Product</div>
+      <div class="r2"><div class="fg"><label>Name *</label><input id="nPN" placeholder="Methanol"/></div><div class="fg"><label>Density * (kg/L)</label><input id="nPD" type="number" step="0.001" placeholder="0.791"/></div></div>
+      <div class="r3"><div class="fg" style="margin-bottom:0"><label>UN No <span class="opt">opt</span></label><input id="nPU" placeholder="UN1230"/></div><div class="fg" style="margin-bottom:0"><label>Flash Pt <span class="opt">opt</span></label><input id="nPF" placeholder="°C"/></div><div class="fg" style="margin-bottom:0"><label>Haz Class <span class="opt">opt</span></label><select id="nPH"><option value="">—</option><option value="2.1">2.1</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="3">3</option><option value="4.1">4.1</option><option value="4.2">4.2</option><option value="4.3">4.3</option><option value="5.1">5.1</option><option value="5.2">5.2</option><option value="6.1">6.1</option><option value="8">8</option><option value="9">9</option></select></div></div>
+      <button class="btn bp" onclick="addPr()" style="margin-top:10px">+ Add Product</button>
+    </div><div id="prList"></div>
+  </div>
+</div>
+
+<!-- ══ MARINE: ULLAGE ══ -->
+<div class="sec" id="s-mar-ullage">
+  <div class="card"><div class="ct">Operation Info</div>
+    <div class="r2"><div class="fg" style="margin-bottom:0"><label>Vessel</label><input id="uVes" placeholder="MT Pioneer"/></div><div class="fg" style="margin-bottom:0"><label>Voyage</label><input id="uVoy" placeholder="001W"/></div></div>
+    <div class="r3" style="margin-top:8px"><div class="fg" style="margin-bottom:0"><label>Date</label><input id="uDt" type="date"/></div><div class="fg" style="margin-bottom:0"><label>Density (kg/L)</label><input id="uDen" type="number" step="0.001" placeholder="0.906" oninput="renU()"/></div><div class="fg" style="margin-bottom:0"><label>Product</label><input id="uPrd" placeholder="Styrene"/></div></div>
+  </div>
+  <div class="card"><div class="ct">Add Tank</div>
+    <div style="display:grid;grid-template-columns:1fr 65px 75px 65px 45px;gap:5px;align-items:flex-end">
+      <div><label>Tank</label><input id="uTN" placeholder="1P"/></div>
+      <div><label>Cap(m³)</label><input id="uTC" type="number" placeholder="500"/></div>
+      <div><label>Ullage(m³)</label><input id="uUl" type="number" step="0.001" placeholder="void"/></div>
+      <div><label>Temp(°C)</label><input id="uTp" type="number" step="0.1" placeholder="30"/></div>
+      <div style="padding-bottom:1px"><button class="btn bp bsm" onclick="addUT()" style="width:100%;padding:9px 4px">+</button></div>
+    </div>
+  </div>
+  <div id="uRows"></div>
+  <div class="card" id="uTot" style="display:none"><div class="ct">Total</div><div class="chips" id="uTChips" style="margin-bottom:10px"></div><div id="uTSum"></div></div>
+  <button class="btn bg" onclick="expU()" style="margin-bottom:8px">📄 Export Ullage PDF</button>
+</div>
+
+<!-- ══ MARINE: VCF/VEF ══ -->
+<div class="sec" id="s-mar-vcf">
+  <div class="card"><div class="ct">VCF — Volume Correction Factor</div>
+    <div class="r3"><div class="fg"><label>Obs Temp</label><input id="vcfOT" type="number" step="0.1" placeholder="30" oninput="calcVCF()"/></div><div class="fg"><label>Ref Temp</label><input id="vcfRT" type="number" step="0.1" value="15" oninput="calcVCF()"/></div><div class="fg"><label>Density</label><input id="vcfD" type="number" step="0.001" placeholder="0.906" oninput="calcVCF()"/></div></div>
+    <div class="fg" style="margin-bottom:0"><label>Observed Volume</label><input id="vcfV" type="number" step="0.01" placeholder="e.g. 500" oninput="calcVCF()"/></div>
+    <div class="chips" id="vcfC" style="margin-top:10px"><div class="chip gray"><div class="cl">VCF</div><div class="cv">—</div></div><div class="chip blue"><div class="cl">Std Volume</div><div class="cv">—</div></div><div class="chip green"><div class="cl">Std Density</div><div class="cv">—</div></div><div class="chip dark"><div class="cl">MT</div><div class="cv">—</div></div></div>
+  </div>
+  <div class="card"><div class="ct">VEF — Vessel Experience Factor</div>
+    <p class="hint">VEF = Shore ÷ Ship. Apply to get B/L figure.</p>
+    <div class="r2"><div class="fg"><label>Ship Figure (MT)</label><input id="vefSh" type="number" step="0.001" placeholder="1000.000" oninput="calcVEF()"/></div><div class="fg"><label>Shore Figure (MT)</label><input id="vefSo" type="number" step="0.001" placeholder="998.500" oninput="calcVEF()"/></div></div>
+    <div class="fg" style="margin-bottom:0"><label>Prev VEF <span class="opt">opt</span></label><input id="vefPv" type="number" step="0.0001" placeholder="0.9985" oninput="calcVEF()"/></div>
+    <div class="chips" id="vefC" style="margin-top:10px"><div class="chip gray"><div class="cl">This VEF</div><div class="cv">—</div></div><div class="chip blue"><div class="cl">Avg VEF</div><div class="cv">—</div></div><div class="chip green"><div class="cl">B/L Figure</div><div class="cv">—</div></div><div class="chip amber"><div class="cl">Difference</div><div class="cv">—</div></div></div>
+    <div class="alert" id="vefAl" style="display:none"></div>
+  </div>
+  <div class="card"><div class="ct">Outturn — Ship vs Shore</div>
+    <div class="r2"><div class="fg"><label>Ship B/L (MT)</label><input id="outSh" type="number" step="0.001" placeholder="1000.000" oninput="calcOut()"/></div><div class="fg"><label>Shore Received (MT)</label><input id="outSo" type="number" step="0.001" placeholder="998.500" oninput="calcOut()"/></div></div>
+    <div class="chips" id="outC" style="margin-top:8px"><div class="chip gray"><div class="cl">Difference</div><div class="cv">—</div></div><div class="chip blue"><div class="cl">% Diff</div><div class="cv">—</div></div><div class="chip green"><div class="cl">Ratio</div><div class="cv">—</div></div><div class="chip amber"><div class="cl">Status</div><div class="cv">—</div></div></div>
+    <div class="alert" id="outAl" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ══ MARINE: ROB/B·L ══ -->
+<div class="sec" id="s-mar-rob">
+  <div class="card"><div class="ct">ROB Calculator</div>
+    <div class="r2"><div class="fg"><label>Opening ROB (MT)</label><input id="rOp" type="number" step="0.001" placeholder="0.000" oninput="calcROB()"/></div><div class="fg"><label>Loaded/Discharged (MT)</label><input id="rQty" type="number" step="0.001" placeholder="0.000" oninput="calcROB()"/></div></div>
+    <div class="r2"><div class="fg" style="margin-bottom:0"><label>Operation</label><select id="rMd" onchange="calcROB()"><option value="load">Loading (add)</option><option value="disch">Discharge (subtract)</option></select></div><div class="fg" style="margin-bottom:0"><label>Density (kg/L)</label><input id="rDen" type="number" step="0.001" placeholder="0.906" oninput="calcROB()"/></div></div>
+    <div class="chips" style="margin-top:10px"><div class="chip green"><div class="cl">Opening</div><div class="cv" id="rOV">—</div><div class="cu">MT</div></div><div class="chip blue"><div class="cl">Operation</div><div class="cv" id="rQV">—</div><div class="cu">MT</div></div><div class="chip dark"><div class="cl">Closing ROB</div><div class="cv" id="rCl">—</div><div class="cu">MT</div></div><div class="chip amber"><div class="cl">Closing m³</div><div class="cv" id="rM3">—</div><div class="cu">m³</div></div></div>
+  </div>
+  <div class="card"><div class="ct">📄 Bill of Lading</div>
+    <p class="hint">Apply VEF → final B/L quantity.</p>
+    <div class="r2"><div class="fg"><label>Ship Figure (MT)</label><input id="blSh" type="number" step="0.001" placeholder="1000.000" oninput="calcBL()"/></div><div class="fg"><label>VEF</label><input id="blVF" type="number" step="0.0001" value="1.0000" oninput="calcBL()"/></div></div>
+    <div class="fg" style="margin-bottom:0"><label>Density (kg/L)</label><input id="blDn" type="number" step="0.001" placeholder="0.906" oninput="calcBL()"/></div>
+    <div class="chips" style="margin-top:10px"><div class="chip blue"><div class="cl">B/L MT</div><div class="cv" id="blMT">—</div></div><div class="chip green"><div class="cl">B/L BBL</div><div class="cv" id="blBB">—</div></div><div class="chip purple"><div class="cl">B/L m³</div><div class="cv" id="blM3">—</div></div><div class="chip amber"><div class="cl">VEF Diff</div><div class="cv" id="blDF">—</div></div></div>
+  </div>
+  <div class="card"><div class="ct">🕐 Timesheet</div>
+    <div class="r2"><div class="fg"><label>Hose Connected</label><input id="tsC" type="datetime-local" oninput="calcTS()"/></div><div class="fg"><label>Commence</label><input id="tsCm" type="datetime-local" oninput="calcTS()"/></div></div>
+    <div class="r2"><div class="fg"><label>Complete</label><input id="tsCp" type="datetime-local" oninput="calcTS()"/></div><div class="fg"><label>Hose Disconnected</label><input id="tsD" type="datetime-local" oninput="calcTS()"/></div></div>
+    <div class="chips" style="margin-top:8px"><div class="chip blue"><div class="cl">Pump Time</div><div class="cv" id="tsPm">—</div><div class="cu">hrs</div></div><div class="chip green"><div class="cl">Total Time</div><div class="cv" id="tsTt">—</div><div class="cu">hrs</div></div><div class="chip gray"><div class="cl">Prep Time</div><div class="cv" id="tsPr">—</div><div class="cu">hrs</div></div><div class="chip amber"><div class="cl">Derig Time</div><div class="cv" id="tsDr">—</div><div class="cu">hrs</div></div></div>
+  </div>
+</div>
+
+<!-- ══ SHORE: STOCK ══ -->
+<div class="sec" id="s-shore-stock">
+  <div class="card"><div class="ct">Stock Check</div>
+    <div class="fg"><label>Select Tank</label><select id="stT" onchange="onShT()"><option value="">-- Select Tank --</option></select></div>
+    <div id="stIn" style="display:none">
+      <div class="r2"><div class="fg" style="margin-bottom:0"><label>Current Level (mm)</label><input id="stMM" type="number" step="1" placeholder="4500" oninput="calcSh()"/></div><div class="fg" style="margin-bottom:0"><label>Density (kg/L)</label><input id="stDn" type="number" step="0.001" placeholder="0.906" oninput="calcSh()"/></div></div>
+      <div id="stPS" style="display:none;margin-top:10px"><div style="font-size:11px;font-weight:700;color:var(--gray5);margin-bottom:6px;text-transform:uppercase">Pipeline Deductions</div><div id="stPL"></div></div>
+    </div>
+  </div>
+  <div id="stRes" style="display:none">
+    <div class="hero"><div style="font-size:10px;font-weight:700;color:#bfdbfe;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px" id="stHT">Current Stock</div>
+      <div class="hero-g"><div><div class="hl">Gross Volume</div><div class="hv" id="stGL">—</div><div class="hu">Litres</div></div><div><div class="hl">Net Volume</div><div class="hv" id="stNL">—</div><div class="hu">Litres (after pipe)</div></div></div>
+    </div>
+    <div class="chips" style="margin-bottom:10px">
+      <div class="chip dark"><div class="cl">MT Gross</div><div class="cv" id="stMT">—</div></div><div class="chip blue"><div class="cl">m³ Gross</div><div class="cv" id="stM3">—</div></div><div class="chip green"><div class="cl">BBL Gross</div><div class="cv" id="stBB">—</div></div><div class="chip amber"><div class="cl">MT Net</div><div class="cv" id="stNMT">—</div></div><div class="chip purple"><div class="cl">Fill %</div><div class="cv" id="stFP">—</div></div><div class="chip gray"><div class="cl">Level mm</div><div class="cv" id="stLv">—</div></div><div class="chip gray"><div class="cl">Density</div><div class="cv" id="stDV">—</div></div><div class="chip red"><div class="cl">Pipe Deduct</div><div class="cv" id="stPD">—</div><div class="cu">L</div></div>
+    </div>
+    <div class="card"><div class="bhead"><span class="blbl">Tank Fill</span><span class="bpct" id="stBP" style="color:var(--blue)">—%</span></div><div class="btrack" style="margin-top:6px"><div class="bfill" id="stBF" style="width:0%"></div></div><div style="display:flex;justify-content:space-between;font-size:9px;color:var(--gray4);margin-top:4px"><span>Empty</span><span>50%</span><span>Full</span></div></div>
+    <button class="btn bg" onclick="expSh()" style="margin-bottom:8px">📄 Export Stock Report</button>
+  </div>
+</div>
+
+<!-- ══ SHORE: TANKS/CAL ══ -->
+<div class="sec" id="s-shore-tanks">
+  <div style="display:flex;gap:6px;margin-bottom:12px">
+    <div id="sht-t" onclick="switchSh('t')" style="flex:1;text-align:center;padding:8px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff">🛢 Tanks</div>
+    <div id="sht-c" onclick="switchSh('c')" style="flex:1;text-align:center;padding:8px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:var(--gray2,#f1f5f9);color:var(--gray5)">📏 Calibration</div>
+    <div id="sht-p" onclick="switchSh('p')" style="flex:1;text-align:center;padding:8px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:var(--gray2,#f1f5f9);color:var(--gray5)">🔧 Pipelines</div>
+  </div>
+  <div id="shp-t">
+    <div class="card"><div class="ct">Add Shore Tank</div>
+      <div class="r2"><div class="fg"><label>Name</label><input id="nShN" placeholder="TK-101"/></div><div class="fg"><label>Product</label><input id="nShPd" placeholder="Styrene"/></div></div>
+      <div class="fg" style="margin-bottom:0"><label>Capacity (Litres)</label><input id="nShC" type="number" placeholder="500000"/></div>
+      <button class="btn bp" onclick="addShT()" style="margin-top:10px">+ Add Tank</button>
+    </div><div id="shTL"></div>
+  </div>
+  <div id="shp-c" style="display:none">
+    <div class="card"><div class="ct">Calibration Table</div>
+      <div class="fg"><label>Select Tank</label><select id="calTS" onchange="loadCal()"><option value="">-- Select --</option></select></div>
+      <p class="hint">Bulk paste: mm TAB litres per line (from Excel)</p>
+      <div class="fg"><label>Bulk Paste</label><textarea id="calBulk" rows="4" placeholder="4500&#9;350000&#10;4400&#9;342000" style="font-size:13px;font-family:monospace;resize:vertical"></textarea></div>
+      <button class="btn bg" onclick="bulkCal()" style="margin-bottom:8px">📋 Import Bulk</button>
+      <div class="div"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 65px;gap:6px;align-items:flex-end">
+        <div><label>Level (mm)</label><input id="calMM" type="number" placeholder="4500"/></div>
+        <div><label>Volume (L)</label><input id="calL" type="number" placeholder="350000"/></div>
+        <button class="bsm bp" onclick="addCalPt()" style="padding:10px 12px">+ Add</button>
+      </div>
+    </div>
+    <div class="card" id="calTC" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div class="ct" style="margin-bottom:0" id="calTT">Calibration</div><button class="bsm brs" onclick="clearCal()">🗑 Clear</button></div>
+      <div id="calTB"></div>
+    </div>
+  </div>
+  <div id="shp-p" style="display:none">
+    <div class="card"><div class="ct">Add Pipeline</div>
+      <div class="r2"><div class="fg"><label>Name</label><input id="nPpN" placeholder="Line 1A"/></div><div class="fg"><label>Capacity (L)</label><input id="nPpC" type="number" placeholder="2500"/></div></div>
+      <div class="fg" style="margin-bottom:0"><label>Connected Tank <span class="opt">opt</span></label><select id="nPpT"><option value="">-- Select --</option></select></div>
+      <button class="btn bp" onclick="addPp()" style="margin-top:10px">+ Add Pipeline</button>
+    </div><div id="ppL"></div>
+  </div>
+</div>
+
+<div class="bnav">
+  <button class="nbtn active" id="nb-iso" onclick="swMain('iso')"><span class="nicon">⚗️</span>Isotank</button>
+  <button class="nbtn" id="nb-mar" onclick="swMain('mar')"><span class="nicon">⚓</span>Marine</button>
+  <button class="nbtn" id="nb-shore" onclick="swMain('shore')"><span class="nicon">🏭</span>Shore</button>
+</div>
+<script>
+const SBU='https://dscagigetefwsuiazipo.supabase.co',SBK='sb_publishable_1dhxqebHxjbUlRsbM15Hfg_j2EkUy4U';
+const SB={
+  async get(t,q=''){try{const r=await fetch(`${SBU}/rest/v1/${t}?${q}`,{headers:{'apikey':SBK,'Authorization':'Bearer '+SBK}});return r.ok?await r.json():[];}catch{return[];}},
+  async ins(t,d){try{const r=await fetch(`${SBU}/rest/v1/${t}`,{method:'POST',headers:{'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(d)});return r.ok?await r.json():null;}catch{return null;}},
+  async upd(t,id,d){try{const r=await fetch(`${SBU}/rest/v1/${t}?id=eq.${id}`,{method:'PATCH',headers:{'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(d)});return r.ok?await r.json():null;}catch{return null;}},
+  async del(t,q){try{await fetch(`${SBU}/rest/v1/${t}?${q}`,{method:'DELETE',headers:{'apikey':SBK,'Authorization':'Bearer '+SBK}});}catch{}}
+};
+let iTs=[],prs=[],vess=[],vts=[],shTs=[],shPs=[],shCal={};
+let uRows=[],iAddB=false,iEditB={},iCC=null,vMode='load',vPO=false,iSO=false,vSO=false;
+let shSelT=null,shSelPipes=new Set();
+let curM='iso',curS={iso:'calc',mar:'ullage',shore:'stock'};
+const fmt=(n,d=2)=>isNaN(n)||n===null?'—':Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+function toast(m,d=2200){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',d);}
+function vcf(o,r=15){return 1-(0.00085*(o-r));}
+function finT(dv,tv,h){if(!dv||!tv)return'—';const s=new Date(dv+'T'+tv),f=new Date(s.getTime()+h*3600000);return f.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'})+' '+f.toTimeString().slice(0,5);}
+function hdiff(a,b){if(!a||!b)return null;const d=(new Date(b)-new Date(a))/3600000;return d>=0?d:null;}
+function fT(v){if(v===null)return'—';return Math.floor(v)+'h '+Math.round((v%1)*60)+'m';}
+function ch(cls,lbl,val,u=''){return`<div class="chip ${cls}"><div class="cl">${lbl}</div><div class="cv">${val}</div>${u?`<div class="cu">${u}</div>`:''}</div>`;}
+const MAINS={iso:{t:'⚗️ Isotank',s:'Loading & Vessel Calculator',tabs:[{id:'calc',l:'⚗️ Calc'},{id:'vessel',l:'⚓ Vessel'},{id:'db',l:'🗄️ Database'}]},mar:{t:'⚓ Marine',s:'Ullage · VCF/VEF · ROB/B·L',tabs:[{id:'ullage',l:'📋 Ullage'},{id:'vcf',l:'🔢 VCF/VEF'},{id:'rob',l:'⚖️ ROB/B·L'}]},shore:{t:'🏭 Shore',s:'Tank Stock Calculator',tabs:[{id:'stock',l:'📊 Stock'},{id:'tanks',l:'🛢 DB'}]}};
+function swMain(m){curM=m;document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('active'));document.getElementById('nb-'+m).classList.add('active');const i=MAINS[m];document.getElementById('topT').textContent=i.t;document.getElementById('topS').textContent=i.s;buildST(m);showSec(m+'-'+curS[m]);if(m==='iso')popISel();if(m==='shore')popShSel();}
+function buildST(m){document.getElementById('subtabs').innerHTML=MAINS[m].tabs.map(t=>`<div class="stab${curS[m]===t.id?' active':''}" onclick="swSub('${t.id}')">${t.l}</div>`).join('');}
+function swSub(s){curS[curM]=s;buildST(curM);showSec(curM+'-'+s);}
+function showSec(id){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));const e=document.getElementById('s-'+id);if(e)e.classList.add('active');window.scrollTo(0,0);}
+function setTab(ids,active,bg='var(--gray2,#f1f5f9)',ac='var(--blue)',fw='#fff'){ids.forEach(([btn,pane,val])=>{const b=document.getElementById(btn),p=document.getElementById(pane);if(b)b.style.cssText=`flex:1;text-align:center;padding:8px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:${val===active?ac:bg};color:${val===active?fw:'var(--gray5)'}`;if(p)p.style.display=val===active?'block':'none';});}
+function switchDB(t){setTab([['dbt-it','dbp-it','it'],['dbt-ve','dbp-ve','ve'],['dbt-pr','dbp-pr','pr']],t);if(t==='ve'){renVL();renVTL();}}
+function switchVT(t){setTab([['vt-v','vp-v','v'],['vt-t','vp-t','t']],t);}
+function switchSh(t){setTab([['sht-t','shp-t','t'],['sht-c','shp-c','c'],['sht-p','shp-p','p']],t);}
+async function loadAll(){[iTs,prs,vess,vts,shTs,shPs]=await Promise.all([SB.get('ics_tanks','order=created_at.asc'),SB.get('ics_products','order=created_at.asc'),SB.get('ics_vessels','order=created_at.asc'),SB.get('ics_vessel_tanks','order=created_at.asc'),SB.get('shore_tanks','order=created_at.asc'),SB.get('shore_pipelines','order=created_at.asc')]);renITL();renPL();renVL();renVTL();renShTL();renPpL();popISel();popShSel();}
+function popISel(){const to='<option value="">--</option>'+iTs.map(t=>`<option value="${t.id}">${t.number}</option>`).join('');const po='<option value="">--</option>'+prs.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');const vo='<option value="">--</option>'+vess.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');['iSelT'].forEach(id=>{const e=document.getElementById(id);if(e){const v=e.value;e.innerHTML=to;if(v)e.value=v;}});['iSelP','vSelP'].forEach(id=>{const e=document.getElementById(id);if(e){const v=e.value;e.innerHTML=po;if(v)e.value=v;}});['vSelV'].forEach(id=>{const e=document.getElementById(id);if(e){const v=e.value;e.innerHTML=vo;if(v)e.value=v;}});const nv=document.getElementById('nVTV');if(nv){const v=nv.value;nv.innerHTML='<option value="">--</option>'+vess.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');if(v)nv.value=v;}}
+function popShSel(){const o='<option value="">--</option>'+shTs.map(t=>`<option value="${t.id}">${t.name}${t.product?' ('+t.product+')':''}</option>`).join('');['stT','calTS','nPpT'].forEach(id=>{const e=document.getElementById(id);if(e){const v=e.value;e.innerHTML=o;if(v)e.value=v;}});}
+// ISO CALC
+function togIS(){iSO=!iSO;document.getElementById('iSP').style.display=iSO?'block':'none';document.getElementById('iSB').textContent=iSO?'📂 Load from Saved ▴':'📂 Load from Saved ▾';}
+function onIT(){const t=iTs.find(x=>x.id===document.getElementById('iSelT').value);if(t)document.getElementById('iCap').value=t.capacity;iUpd();iCalc();}
+function onIP(){const p=prs.find(x=>x.id===document.getElementById('iSelP').value);if(p)document.getElementById('iDens').value=p.density;iUpd();iCalc();}
+function setIB(v){iAddB=v;document.getElementById('ibno').className='tb'+(v?'':' tno');document.getElementById('ibyes').className='tb'+(v?' tyes':'');}
+function setEB(id,v){iEditB[id]=v;document.getElementById('ebo-'+id).className='tb'+(v?'':' tno');document.getElementById('eby-'+id).className='tb'+(v?' tyes':'');}
+function iUpd(){const c=parseFloat(document.getElementById('iCap').value),d=parseFloat(document.getElementById('iDens').value);const b=document.getElementById('iM95');if(!c||!d){b.style.display='none';return;}const l=c*.95,kg=l*d,mt=kg/1e3;b.style.display='flex';document.getElementById('iM95v').textContent=fmt(mt,3)+' MT';document.getElementById('iM95s').textContent=fmt(kg,0)+' KG · '+fmt(l,0)+' L';}
+const GHS={'2.1':[{i:'GHS02',s:'🔥'}],'2.2':[{i:'GHS04',s:'🛢'}],'2.3':[{i:'GHS06',s:'☠️'},{i:'GHS04',s:'🛢'}],'3':[{i:'GHS02',s:'🔥'}],'4.1':[{i:'GHS02',s:'🔥'}],'4.2':[{i:'GHS02',s:'🔥'}],'4.3':[{i:'GHS02',s:'🔥'}],'5.1':[{i:'GHS03',s:'🔥⭕'}],'5.2':[{i:'GHS01',s:'💥'},{i:'GHS02',s:'🔥'}],'6.1':[{i:'GHS06',s:'☠️'}],'8':[{i:'GHS05',s:'⚗️'}],'9':[{i:'GHS09',s:'🐟'}]};
+function renGHS(hc,el){const e=document.getElementById(el);if(!e)return;if(!hc||!GHS[hc]){e.innerHTML='';return;}e.innerHTML=GHS[hc].map(p=>`<div class="ghs-i"><svg viewBox="0 0 100 100" width="50" height="50"><rect x="3" y="3" width="94" height="94" rx="8" fill="#fff" stroke="#dc2626" stroke-width="4"/><polygon points="50,12 88,50 50,88 12,50" fill="#fff" stroke="#dc2626" stroke-width="3.5"/><text y="62" x="50" text-anchor="middle" font-size="30">${p.s}</text></svg><span>${p.i}</span></div>`).join('');}
+function iVAC(){const o=parseFloat(document.getElementById('iOT').value),r=parseFloat(document.getElementById('iRT').value)||15;if(!iCC||isNaN(o)){document.getElementById('iVCF').textContent='—';document.getElementById('iVL').textContent='—';return;}const v=vcf(o,r);document.getElementById('iVCF').textContent=v.toFixed(4);document.getElementById('iVL').textContent=fmt(iCC.L*v,0);}
+function iCalc(){const c=parseFloat(document.getElementById('iCap').value),d=parseFloat(document.getElementById('iDens').value),kg=parseFloat(document.getElementById('iKG').value);const selId=document.getElementById('iSelT').value,isB=iTs.find(x=>x.id===selId)?.baffle||false;if(!c||!d||!kg){document.getElementById('iRes').style.display='none';['iBLS','iFP'].forEach(id=>document.getElementById(id).textContent='—');iCC=null;return;}const L=kg/d,mt=kg/1e3,bls=L/158.987,pct=(L/c)*100;iCC={L,mt,bls,pct,c,d,kg};document.getElementById('iBLS').textContent=fmt(bls,1);document.getElementById('iFP').textContent=pct.toFixed(1)+'%';const bp=Math.min(pct,100);let bc='var(--blue)';if(!isB&&pct>20&&pct<80)bc='var(--red)';else if(pct>=80)bc='var(--green)';document.getElementById('iBF').style.width=bp+'%';document.getElementById('iBF').style.background=bc;document.getElementById('iBPct').textContent=pct.toFixed(2)+'%';document.getElementById('iBPct').style.color=bc;const rb=document.getElementById('iRule');if(isB){rb.className='alert green';rb.innerHTML='✅ Baffle tank — partial fill restriction does not apply.';}else if(pct>20&&pct<80){rb.className='alert red';rb.innerHTML='⛔ PROHIBITED: 20%–80% not allowed for non-baffle tanks.';}else if(pct<=20){rb.className='alert blue';rb.innerHTML='✅ Below 20% — within allowed range.';}else{rb.className='alert green';rb.innerHTML='✅ Above 80% — within allowed range.';}document.getElementById('iMT').textContent=fmt(mt,3);document.getElementById('iFill').textContent=pct.toFixed(2)+'%';document.getElementById('iLOBS').textContent=fmt(L,0);document.getElementById('iBBLS').textContent=fmt(bls,2);const pid=document.getElementById('iSelP').value,p=prs.find(x=>x.id===pid),pi=document.getElementById('iPInfo');if(p&&(p.un_number||p.flash_point||p.hazard_class)){pi.style.display='block';document.getElementById('iPUN').textContent=p.un_number||'—';document.getElementById('iPFP').textContent=p.flash_point?p.flash_point+'°C':'—';document.getElementById('iPHC').textContent=p.hazard_class?'Class '+p.hazard_class:'—';renGHS(p.hazard_class,'iGHS');}else pi.style.display='none';const tn=iTs.find(x=>x.id===selId);document.getElementById('iTS').textContent=(tn?tn.number:'—')+' · '+(p?p.name:'—')+' · '+new Date().toLocaleString();document.getElementById('iRes').style.display='block';iVAC();}
+function iETA(){const f=parseFloat(document.getElementById('iEF').value),q=parseFloat(document.getElementById('iEQ').value),dv=document.getElementById('iED').value,tv=document.getElementById('iET').value;if(!f||!q){document.getElementById('iEFin').textContent='—';document.getElementById('iEDur').textContent='—';return;}const h=q/f;document.getElementById('iEDur').textContent=Math.floor(h)+'h '+Math.round((h%1)*60)+'m';document.getElementById('iEFin').textContent=finT(dv,tv,h);}
+function expIPDF(){if(!iCC){toast('Calculate first!');return;}const {jsPDF}=window.jspdf;const doc=new jsPDF();const tn=iTs.find(x=>x.id===document.getElementById('iSelT').value),pn=prs.find(x=>x.id===document.getElementById('iSelP').value);doc.setFontSize(15);doc.setFont(undefined,'bold');doc.text('ISOTANK LOADING REPORT',14,18);doc.setFontSize(10);doc.setFont(undefined,'normal');const rows=[['Date',new Date().toLocaleString()],['Isotank',tn?tn.number:'—'],['Capacity',fmt(iCC.c,0)+' L'],['Baffle',tn?.baffle?'Yes':'No'],['Product',pn?pn.name:'—'],['UN',pn?.un_number||'—'],['Flash Pt',pn?.flash_point?pn.flash_point+'°C':'—'],['Density',iCC.d+' kg/L'],['KG',fmt(iCC.kg,0)],['MT',fmt(iCC.mt,3)],['L-OBS',fmt(iCC.L,0)],['BLS-OBS',fmt(iCC.bls,2)],['Fill%',iCC.pct.toFixed(2)+'%']];const vcfV=document.getElementById('iVCF').textContent;if(vcfV!=='—')rows.push(['VCF',vcfV],['L-VAC',document.getElementById('iVL').textContent+' L']);let y=28;rows.forEach(([k,v])=>{doc.setFont(undefined,'bold');doc.text(k+':',14,y);doc.setFont(undefined,'normal');doc.text(String(v),65,y);y+=7;});doc.save('Isotank_'+(tn?tn.number:'tank')+'.pdf');toast('✓ PDF exported!');}
+// VESSEL
+function togVS(){vSO=!vSO;document.getElementById('vSP').style.display=vSO?'block':'none';document.getElementById('vSB').textContent=vSO?'📂 Load from Saved ▴':'📂 Load from Saved ▾';}
+function togVP(){vPO=!vPO;document.getElementById('vPC').style.display=vPO?'block':'none';document.getElementById('vPB').textContent=vPO?'🚛 Hide Distribution ▴':'🚛 Isotank Distribution ▾';if(vPO)vPlan();}
+function setVM(m){vMode=m;document.getElementById('vtL').className='mtab'+(m==='load'?' al':'');document.getElementById('vtD').className='mtab'+(m==='disch'?' ad':'');document.getElementById('vCT').textContent=m==='load'?'Loading Calculator':'Discharge Calculator';document.getElementById('vRL').textContent=m==='load'?'ROB (m³)':'On Board (m³)';document.getElementById('vNL').textContent=m==='load'?'Nomination (MT)':'Discharge Qty (MT)';document.getElementById('vHL1').textContent=m==='load'?'Net to Load':'Net to Discharge';document.getElementById('vHL2').textContent=m==='load'?'Net to Load':'Net to Discharge';document.getElementById('vBL').textContent=m==='load'?'Fill After Loading':'Fill After Discharge';document.getElementById('vRL2').textContent=m==='load'?'ROB':'On Board';vCalc();}
+function onVV(){const vid=document.getElementById('vSelV').value,ts=document.getElementById('vSelT'),myT=vts.filter(t=>t.vessel_id===vid);ts.innerHTML='<option value="">--</option>'+myT.map(t=>`<option value="${t.id}">${t.tank_name} (${Number(t.capacity).toLocaleString()}m³)</option>`).join('');document.getElementById('vCap').value='';document.getElementById('vRes').style.display='none';}
+function onVT(){const t=vts.find(x=>x.id===document.getElementById('vSelT').value);if(t)document.getElementById('vCap').value=t.capacity;vCalc();}
+function onVP(){const p=prs.find(x=>x.id===document.getElementById('vSelP').value);if(p)document.getElementById('vDens').value=p.density;vCalc();}
+function vCalc(){const cap=parseFloat(document.getElementById('vCap').value),dens=parseFloat(document.getElementById('vDens').value),rob=parseFloat(document.getElementById('vROB').value)||0,nom=parseFloat(document.getElementById('vNom').value),flow=parseFloat(document.getElementById('vFlow').value),dv=document.getElementById('vED').value,tv=document.getElementById('vET').value;if(!cap||!dens){document.getElementById('vRes').style.display='none';return;}let nMT,nM3,fM3,fMT,fPct;if(vMode==='load'){const m98=(cap*.98)-rob,m95=(cap*.95)-rob;document.getElementById('v98').textContent=fmt(m98*dens,2);document.getElementById('v95').textContent=fmt(m95*dens,2);nMT=nom>0?nom:m95*dens;nM3=nMT/dens;fM3=rob+nM3;fMT=fM3*dens;fPct=(fM3/cap)*100;const al=document.getElementById('vAl');al.style.display='flex';if(nom>0&&nM3>m98){al.className='alert red';al.innerHTML='⛔ Exceeds 98% capacity!';}else if(nom>0&&nM3>m95){al.className='alert amber';al.innerHTML='⚠ Between 95–98%. Confirm.';}else{al.className='alert green';al.innerHTML='✅ Within 95% limit.';}document.getElementById('vSt').textContent=nom>0?(nM3>m98?'❌>98%':nM3>m95?'⚠95-98%':'✅OK'):'95% dflt';}else{const md98=rob-(cap*.02),md95=rob-(cap*.05);document.getElementById('v98').textContent=fmt(Math.max(0,md98)*dens,2);document.getElementById('v95').textContent=fmt(Math.max(0,md95)*dens,2);nMT=nom>0?nom:Math.max(0,md95)*dens;nM3=nMT/dens;fM3=Math.max(0,rob-nM3);fMT=fM3*dens;fPct=(fM3/cap)*100;const al=document.getElementById('vAl');al.style.display='flex';if(nM3>rob){al.className='alert red';al.innerHTML='⛔ Exceeds quantity on board!';}else{al.className='alert green';al.innerHTML='✅ OK.';}document.getElementById('vSt').textContent=nM3>rob?'❌Exceeds':'✅OK';}document.getElementById('vHV1').textContent=fmt(nMT,3);document.getElementById('vHV2').textContent=fmt(nM3,2);document.getElementById('vRV').textContent=fmt(rob,2);document.getElementById('vCV').textContent=fmt(cap,0);document.getElementById('vAM3').textContent=fmt(fM3,2);document.getElementById('vAMT').textContent=fmt(fMT,3);document.getElementById('vFP').textContent=fmt(fPct,1)+'%';const bp=Math.min(Math.max(fPct,0),100),bc=fPct>98?'var(--red)':fPct>95?'var(--amber)':'var(--blue)';document.getElementById('vBF').style.width=bp+'%';document.getElementById('vBF').style.background=bc;document.getElementById('vBPct').textContent=fmt(fPct,1)+'%';document.getElementById('vBPct').style.color=bc;if(flow>0&&nM3>0){const h=nM3/flow;document.getElementById('vED2').textContent=Math.floor(h)+'h '+Math.round((h%1)*60)+'m';document.getElementById('vEF').textContent=finT(dv,tv,h);}else{document.getElementById('vED2').textContent='—';document.getElementById('vEF').textContent='—';}document.getElementById('vRes').style.display='block';if(vPO)vPlan();}
+function vPlan(){const nom=parseFloat(document.getElementById('vNom').value),dens=parseFloat(document.getElementById('vDens').value),tc=parseFloat(document.getElementById('vPlC').value),fp=parseFloat(document.getElementById('vPlP').value)/100,el=document.getElementById('vPR');if(!nom||!dens||!tc){el.innerHTML='<p class="hint" style="margin:0">Enter nomination and isotank capacity.</p>';return;}const tL=nom/dens*1e3,pL=tc*fp,full=Math.floor(tL/pL),rem=tL-(full*pL),total=full+(rem>0?1:0);let rows='',sum=0;for(let i=1;i<=total;i++){const last=i===total&&rem>0,L=last?rem:pL,mt=L*dens/1e3,pct=L/tc*100;sum+=mt;rows+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;font-weight:700">Isotank ${i}</span><div style="display:flex;gap:4px">${ch(last?'amber':'blue','L',fmt(L,0))}${ch('green','MT',fmt(mt,3))}</div></div>`;}el.innerHTML=`<div style="display:flex;gap:4px;margin-bottom:8px">${ch('purple','Tanks',total)}${ch('dark','Total MT',fmt(sum,3))}</div>${rows}`;}
+// ISO DB CRUD
+function togEd(id){const e=document.getElementById(id);if(e)e.style.display=e.style.display==='block'?'none':'block';}
+function renITL(){const el=document.getElementById('iTL');if(!el)return;if(!iTs.length){el.innerHTML='<div class="empty">No isotanks yet.</div>';return;}el.innerHTML=iTs.map(t=>`<div class="dbi"><div class="dbin">${t.number}</div><div class="dbis">${Number(t.capacity).toLocaleString()} L · ${t.baffle?'✓ Baffle':'✗ Non-Baffle'}</div><div class="dbac"><button class="bsm bgh" onclick="togEd('ite-${t.id}');iEditB['${t.id}']=${t.baffle}">✏ Edit</button><button class="bsm brs" onclick="delIT('${t.id}')">✕</button></div><div class="edp" id="ite-${t.id}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><div><label style="font-size:11px;color:var(--gray5);font-weight:600">Number</label><input class="ei" id="ite-n-${t.id}" value="${t.number}" style="margin-top:4px"/></div><div><label style="font-size:11px;color:var(--gray5);font-weight:600">Capacity</label><input class="ei" id="ite-c-${t.id}" type="number" value="${t.capacity}" style="margin-top:4px"/></div></div><div class="tg" style="margin-bottom:8px"><div id="ebo-${t.id}" onclick="setEB('${t.id}',false)" class="tb ${!t.baffle?'tno':''}">✗ Non-Baffle</div><div id="eby-${t.id}" onclick="setEB('${t.id}',true)" class="tb ${t.baffle?'tyes':''}">✓ Baffle</div></div><div class="dbac"><button class="bsm bp" onclick="saveIT('${t.id}')">💾 Save</button><button class="bsm bgh" onclick="togEd('ite-${t.id}')">Cancel</button></div></div></div>`).join('');}
+function renPL(){const el=document.getElementById('prList');if(!el)return;if(!prs.length){el.innerHTML='<div class="empty">No products yet.</div>';return;}el.innerHTML=prs.map(p=>`<div class="dbi"><div class="dbin">${p.name}</div><div class="dbis">${p.density} kg/L${p.un_number?' · '+p.un_number:''}${p.flash_point?' · FP:'+p.flash_point+'°C':''}${p.hazard_class?' · C'+p.hazard_class:''}</div><div class="dbac"><button class="bsm bgh" onclick="togEd('pe-${p.id}')">✏ Edit</button><button class="bsm brs" onclick="delPr('${p.id}')">✕</button></div><div class="edp" id="pe-${p.id}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><div style="grid-column:span 2"><label style="font-size:11px;color:var(--gray5);font-weight:600">Name</label><input class="ei" id="pe-n-${p.id}" value="${p.name}" style="margin-top:4px"/></div><div><label style="font-size:11px;color:var(--gray5);font-weight:600">Density</label><input class="ei" id="pe-d-${p.id}" type="number" step="0.001" value="${p.density}" style="margin-top:4px"/></div><div><label style="font-size:11px;color:var(--gray5);font-weight:600">Flash Pt</label><input class="ei" id="pe-f-${p.id}" value="${p.flash_point||''}" style="margin-top:4px"/></div><div><label style="font-size:11px;color:var(--gray5);font-weight:600">UN Number</label><input class="ei" id="pe-u-${p.id}" value="${p.un_number||''}" style="margin-top:4px"/></div><div><label style="font-size:11px;color:var(--gray5);font-weight:600">Haz Class</label><input class="ei" id="pe-h-${p.id}" value="${p.hazard_class||''}" style="margin-top:4px"/></div></div><div class="dbac"><button class="bsm bp" onclick="savePr('${p.id}')">💾 Save</button><button class="bsm bgh" onclick="togEd('pe-${p.id}')">Cancel</button></div></div></div>`).join('');}
+function renVL(){const el=document.getElementById('vesList');if(!el)return;if(!vess.length){el.innerHTML='<div class="empty">No vessels yet.</div>';return;}el.innerHTML=vess.map(v=>`<div class="dbi"><div class="dbin">🚢 ${v.name}</div><div class="dbac"><button class="bsm bgh" onclick="togEd('ve-${v.id}')">✏ Edit</button><button class="bsm brs" onclick="delVes('${v.id}')">✕</button></div><div class="edp" id="ve-${v.id}"><label style="font-size:11px;color:var(--gray5);font-weight:600">Name</label><input class="ei" id="ve-n-${v.id}" value="${v.name}" style="margin-top:4px;margin-bottom:8px"/><div class="dbac"><button class="bsm bp" onclick="saveVes('${v.id}')">💾 Save</button><button class="bsm bgh" onclick="togEd('ve-${v.id}')">Cancel</button></div></div></div>`).join('');}
+function renVTL(){const el=document.getElementById('vtList');if(!el)return;if(!vts.length){el.innerHTML='<div class="empty">No vessel tanks yet.</div>';return;}el.innerHTML=vts.map(t=>{const v=vess.find(x=>x.id===t.vessel_id);return`<div class="dbi"><div class="dbin">${t.tank_name}</div><div class="dbis">${v?v.name:''} · ${Number(t.capacity).toLocaleString()} m³</div><div class="dbac"><button class="bsm bgh" onclick="togEd('vte-${t.id}')">✏ Edit</button><button class="bsm brs" onclick="delVT('${t.id}')">✕</button></div><div class="edp" id="vte-${t.id}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><div><label style="font-size:11px;color:var(--gray5);font-weight:600">Tank Name</label><input class="ei" id="vte-n-${t.id}" value="${t.tank_name}" style="margin-top:4px"/></div><div><label style="font-size:11px;color:var(--gray5);font-weight:600">Cap (m³)</label><input class="ei" id="vte-c-${t.id}" type="number" value="${t.capacity}" style="margin-top:4px"/></div></div><div class="dbac"><button class="bsm bp" onclick="saveVT('${t.id}')">💾 Save</button><button class="bsm bgh" onclick="togEd('vte-${t.id}')">Cancel</button></div></div></div>`;}).join('');}
+async function addIT(){const n=document.getElementById('nITN').value.trim().toUpperCase(),c=parseFloat(document.getElementById('nITC').value);if(!n||!c){toast('⚠ Enter number and capacity');return;}const r=await SB.ins('ics_tanks',{number:n,capacity:c,baffle:iAddB});if(r){iTs.unshift(r[0]);document.getElementById('nITN').value='';document.getElementById('nITC').value='';iAddB=false;setIB(false);renITL();popISel();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function addPr(){const n=document.getElementById('nPN').value.trim(),d=parseFloat(document.getElementById('nPD').value);if(!n||!d){toast('⚠ Name and density required');return;}const u=document.getElementById('nPU').value.trim()||null,f=document.getElementById('nPF').value.trim()||null,h=document.getElementById('nPH').value||null;const r=await SB.ins('ics_products',{name:n,density:d,un_number:u,flash_point:f,hazard_class:h});if(r){prs.unshift(r[0]);['nPN','nPD','nPU','nPF'].forEach(id=>document.getElementById(id).value='');document.getElementById('nPH').value='';renPL();popISel();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function addVes(){const n=document.getElementById('nVN').value.trim();if(!n){toast('⚠ Enter vessel name');return;}const r=await SB.ins('ics_vessels',{name:n});if(r){vess.unshift(r[0]);document.getElementById('nVN').value='';renVL();popISel();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function addVT(){const vi=document.getElementById('nVTV').value,n=document.getElementById('nVTN').value.trim().toUpperCase(),c=parseFloat(document.getElementById('nVTC').value);if(!vi||!n||!c){toast('⚠ Fill all fields');return;}const r=await SB.ins('ics_vessel_tanks',{vessel_id:vi,tank_name:n,capacity:c});if(r){vts.unshift(r[0]);document.getElementById('nVTN').value='';document.getElementById('nVTC').value='';renVTL();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function saveIT(id){const n=document.getElementById('ite-n-'+id).value.trim().toUpperCase(),c=parseFloat(document.getElementById('ite-c-'+id).value),b=iEditB[id]||false;if(!n||!c){toast('⚠ Fill all');return;}const r=await SB.upd('ics_tanks',id,{number:n,capacity:c,baffle:b});if(r){const i=iTs.findIndex(x=>x.id===id);if(i>=0)iTs[i]={...iTs[i],number:n,capacity:c,baffle:b};renITL();popISel();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function savePr(id){const n=document.getElementById('pe-n-'+id).value.trim(),d=parseFloat(document.getElementById('pe-d-'+id).value);if(!n||!d){toast('⚠ Required');return;}const u=document.getElementById('pe-u-'+id).value.trim()||null,f=document.getElementById('pe-f-'+id).value.trim()||null,h=document.getElementById('pe-h-'+id).value.trim()||null;const r=await SB.upd('ics_products',id,{name:n,density:d,un_number:u,flash_point:f,hazard_class:h});if(r){const i=prs.findIndex(x=>x.id===id);if(i>=0)prs[i]={...prs[i],name:n,density:d,un_number:u,flash_point:f,hazard_class:h};renPL();popISel();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function saveVes(id){const n=document.getElementById('ve-n-'+id).value.trim();if(!n)return;const r=await SB.upd('ics_vessels',id,{name:n});if(r){const i=vess.findIndex(x=>x.id===id);if(i>=0)vess[i]={...vess[i],name:n};renVL();popISel();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function saveVT(id){const n=document.getElementById('vte-n-'+id).value.trim().toUpperCase(),c=parseFloat(document.getElementById('vte-c-'+id).value);if(!n||!c)return;const r=await SB.upd('ics_vessel_tanks',id,{tank_name:n,capacity:c});if(r){const i=vts.findIndex(x=>x.id===id);if(i>=0)vts[i]={...vts[i],tank_name:n,capacity:c};renVTL();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function delIT(id){if(!confirm('Delete?'))return;await SB.del('ics_tanks',`id=eq.${id}`);iTs=iTs.filter(t=>t.id!==id);renITL();popISel();toast('Deleted.');}
+async function delPr(id){if(!confirm('Delete?'))return;await SB.del('ics_products',`id=eq.${id}`);prs=prs.filter(p=>p.id!==id);renPL();popISel();toast('Deleted.');}
+async function delVes(id){if(!confirm('Delete vessel and all tanks?'))return;await SB.del('ics_vessels',`id=eq.${id}`);vess=vess.filter(v=>v.id!==id);vts=vts.filter(t=>t.vessel_id!==id);renVL();renVTL();popISel();toast('Deleted.');}
+async function delVT(id){if(!confirm('Delete?'))return;await SB.del('ics_vessel_tanks',`id=eq.${id}`);vts=vts.filter(t=>t.id!==id);renVTL();toast('Deleted.');}
+// ULLAGE
+function addUT(){const n=document.getElementById('uTN').value.trim().toUpperCase(),c=parseFloat(document.getElementById('uTC').value),ul=parseFloat(document.getElementById('uUl').value),tp=parseFloat(document.getElementById('uTp').value);if(!n||!c||isNaN(ul)){toast('⚠ Enter name, cap & ullage');return;}uRows.push({id:Date.now(),n,c,ul,tp});renU();['uTN','uTC','uUl','uTp'].forEach(id=>document.getElementById(id).value='');}
+function renU(){const dens=parseFloat(document.getElementById('uDen').value)||1,el=document.getElementById('uRows');if(!uRows.length){el.innerHTML='';document.getElementById('uTot').style.display='none';return;}let tO=0,tS=0,tM=0;el.innerHTML=uRows.map(t=>{const obs=t.c-t.ul,v=isNaN(t.tp)?1:vcf(t.tp),std=obs*v,mt=std*dens;tO+=obs;tS+=std;tM+=mt;return`<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:14px;font-weight:700">🛢 ${t.n}</span><button onclick="delUT(${t.id})" style="background:none;border:none;color:var(--red);font-size:16px;cursor:pointer">✕</button></div><div class="chips">${ch('blue','Obs Vol',fmt(obs,2),'m³')}${ch('gray','VCF',isNaN(t.tp)?'—':v.toFixed(4))}${ch('green','Std Vol',fmt(std,2),'m³')}${ch('dark','MT',fmt(mt,3),'MT')}</div><div style="font-size:11px;color:var(--gray4);margin-top:6px">Cap:${fmt(t.c,0)}m³ · Fill:${fmt((obs/t.c)*100,1)}%${!isNaN(t.tp)?' · Temp:'+t.tp+'°C':''}</div></div>`;}).join('');const avgV=tO>0?tS/tO:1;document.getElementById('uTot').style.display='block';document.getElementById('uTChips').innerHTML=ch('blue','Total Obs',fmt(tO,2),'m³')+ch('green','Total Std',fmt(tS,2),'m³')+ch('dark','Total MT',fmt(tM,3),'MT')+ch('amber','Avg VCF',avgV.toFixed(4));document.getElementById('uTSum').innerHTML=`<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:12px;color:var(--gray5)">Density</span><span style="font-weight:700">${fmt(dens,4)} kg/L</span></div><div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border)"><span style="font-size:14px;font-weight:700;color:var(--blue)">TOTAL MT</span><span style="font-size:16px;font-weight:800;color:var(--blue)">${fmt(tM,3)} MT</span></div>`;}
+function delUT(id){uRows=uRows.filter(t=>t.id!==id);renU();}
+function expU(){const {jsPDF}=window.jspdf;const doc=new jsPDF();const ves=document.getElementById('uVes').value||'—',voy=document.getElementById('uVoy').value||'—',dt=document.getElementById('uDt').value||new Date().toISOString().split('T')[0],dens=parseFloat(document.getElementById('uDen').value)||1;doc.setFontSize(14);doc.setFont(undefined,'bold');doc.text('ULLAGE REPORT',14,18);doc.setFontSize(10);doc.setFont(undefined,'normal');doc.text(`Vessel: ${ves}  Voyage: ${voy}  Date: ${dt}  Density: ${dens}`,14,26);let y=36;doc.setFont(undefined,'bold');['Tank','Cap','Ullage','Temp','ObsVol','VCF','StdVol','MT'].forEach((h,i)=>doc.text(h,[14,38,58,78,98,118,138,162][i],y));y+=4;doc.line(14,y,196,y);y+=5;doc.setFont(undefined,'normal');let tot=0;uRows.forEach(t=>{const obs=t.c-t.ul,v=isNaN(t.tp)?1:vcf(t.tp),std=obs*v,mt=std*dens;tot+=mt;[t.n,fmt(t.c,0),fmt(t.ul,3),isNaN(t.tp)?'—':t.tp,fmt(obs,2),v.toFixed(4),fmt(std,2),fmt(mt,3)].forEach((val,i)=>doc.text(String(val),[14,38,58,78,98,118,138,162][i],y));y+=6;});y+=3;doc.line(14,y,196,y);y+=5;doc.setFont(undefined,'bold');doc.text('TOTAL MT:',138,y);doc.text(fmt(tot,3),162,y);doc.save(`Ullage_${ves}_${dt}.pdf`);toast('✓ PDF exported!');}
+// VCF/VEF/Outturn
+function calcVCF(){const oT=parseFloat(document.getElementById('vcfOT').value),rT=parseFloat(document.getElementById('vcfRT').value)||15,d=parseFloat(document.getElementById('vcfD').value)||1,vol=parseFloat(document.getElementById('vcfV').value);const v=isNaN(oT)?1:vcf(oT,rT),std=isNaN(vol)?NaN:vol*v,mt=isNaN(std)?NaN:std*d;document.getElementById('vcfC').innerHTML=ch('gray','VCF',isNaN(oT)?'—':v.toFixed(4))+ch('blue','Std Vol',isNaN(std)?'—':fmt(std,2))+ch('green','Std Dens',isNaN(oT)?'—':fmt(d/v,4))+ch('dark','MT',isNaN(mt)?'—':fmt(mt,3));}
+function calcVEF(){const sh=parseFloat(document.getElementById('vefSh').value),so=parseFloat(document.getElementById('vefSo').value),pv=parseFloat(document.getElementById('vefPv').value);if(isNaN(sh)||isNaN(so))return;const tv=so/sh,av=isNaN(pv)?tv:(tv+pv)/2,bl=sh*tv,df=so-sh;document.getElementById('vefC').innerHTML=ch('gray','This VEF',tv.toFixed(4))+ch('blue','Avg VEF',av.toFixed(4))+ch('green','B/L Figure',fmt(bl,3))+ch(df<0?'red':'amber','Difference',(df>=0?'+':'')+fmt(df,3));const al=document.getElementById('vefAl');al.style.display='flex';if(Math.abs(df/sh*100)>0.5){al.className='alert amber';al.innerHTML='⚠ Difference >0.5%. Investigate before signing B/L.';}else{al.className='alert green';al.innerHTML='✅ Difference within 0.5% tolerance.';}}
+function calcOut(){const sh=parseFloat(document.getElementById('outSh').value),so=parseFloat(document.getElementById('outSo').value);if(isNaN(sh)||isNaN(so))return;const df=so-sh,pct=df/sh*100,rt=so/sh,st=Math.abs(pct)<=0.5?'✅OK':Math.abs(pct)<=1?'⚠Review':'🚨DISPUTE';document.getElementById('outC').innerHTML=ch(df<0?'red':'green','Difference',(df>=0?'+':'')+fmt(df,3))+ch(Math.abs(pct)>0.5?'red':'blue','%Diff',(pct>=0?'+':'')+fmt(pct,3)+'%')+ch('gray','Ratio',rt.toFixed(4))+ch(Math.abs(pct)>1?'red':Math.abs(pct)>0.5?'amber':'green','Status',st);const al=document.getElementById('outAl');al.style.display='flex';if(Math.abs(pct)>1){al.className='alert red';al.innerHTML='🚨 >1% difference. Issue Letter of Protest.';}else if(Math.abs(pct)>0.5){al.className='alert amber';al.innerHTML='⚠ 0.5–1%. Review figures.';}else{al.className='alert green';al.innerHTML='✅ Within tolerance.';}}
+// ROB/BL/TS
+function calcROB(){const o=parseFloat(document.getElementById('rOp').value)||0,q=parseFloat(document.getElementById('rQty').value)||0,m=document.getElementById('rMd').value,d=parseFloat(document.getElementById('rDen').value),cl=m==='load'?o+q:o-q;document.getElementById('rOV').textContent=fmt(o,3);document.getElementById('rQV').textContent=(m==='load'?'+':'-')+fmt(q,3);document.getElementById('rCl').textContent=fmt(cl,3);document.getElementById('rM3').textContent=isNaN(d)||!d?'—':fmt(cl/d,2);}
+function calcBL(){const sh=parseFloat(document.getElementById('blSh').value),vf=parseFloat(document.getElementById('blVF').value)||1,d=parseFloat(document.getElementById('blDn').value)||1;if(isNaN(sh))return;const bl=sh*vf,df=(vf-1)*sh;document.getElementById('blMT').textContent=fmt(bl,3);document.getElementById('blBB').textContent=fmt(bl/0.13579,2);document.getElementById('blM3').textContent=fmt(sh/d,2);document.getElementById('blDF').textContent=(df>=0?'+':'')+fmt(df,3)+' MT';}
+function calcTS(){const c=document.getElementById('tsC').value,cm=document.getElementById('tsCm').value,cp=document.getElementById('tsCp').value,d=document.getElementById('tsD').value;document.getElementById('tsPm').textContent=fT(hdiff(cm,cp));document.getElementById('tsTt').textContent=fT(hdiff(c,d));document.getElementById('tsPr').textContent=fT(hdiff(c,cm));document.getElementById('tsDr').textContent=fT(hdiff(cp,d));}
+// SHORE STOCK
+async function onShT(){const tid=document.getElementById('stT').value;if(!tid){document.getElementById('stIn').style.display='none';document.getElementById('stRes').style.display='none';shSelT=null;return;}shSelT=shTs.find(t=>t.id===tid);document.getElementById('stIn').style.display='block';document.getElementById('stRes').style.display='none';if(!shCal[tid]){const pts=await SB.get('shore_tank_calibration',`tank_id=eq.${tid}&order=mm.asc`);shCal[tid]=pts;}const rp=shPs.filter(p=>!p.connected_tank_id||p.connected_tank_id===tid);shSelPipes=new Set();const ps=document.getElementById('stPS'),pl=document.getElementById('stPL');if(rp.length>0){ps.style.display='block';pl.innerHTML=rp.map(p=>`<label class="pc"><input type="checkbox" id="sp-${p.id}" onchange="togSP('${p.id}')"/><span>${p.name}</span><span style="margin-left:auto;font-size:11px;color:var(--amber);font-weight:700">${fmt(p.capacity_litres,0)} L</span></label>`).join('');}else ps.style.display='none';calcSh();}
+function togSP(id){if(shSelPipes.has(id))shSelPipes.delete(id);else shSelPipes.add(id);calcSh();}
+function interp(cal,mm){if(!cal||!cal.length)return null;const s=[...cal].sort((a,b)=>a.mm-b.mm);if(mm<=s[0].mm)return s[0].litres;if(mm>=s[s.length-1].mm)return s[s.length-1].litres;for(let i=0;i<s.length-1;i++){if(mm>=s[i].mm&&mm<=s[i+1].mm){const r=(mm-s[i].mm)/(s[i+1].mm-s[i].mm);return s[i].litres+r*(s[i+1].litres-s[i].litres);}}return null;}
+function calcSh(){if(!shSelT)return;const mm=parseFloat(document.getElementById('stMM').value),d=parseFloat(document.getElementById('stDn').value);if(isNaN(mm)||isNaN(d)||d<=0){document.getElementById('stRes').style.display='none';return;}const cal=shCal[shSelT.id]||[];let gL;if(cal.length>=2){gL=interp(cal,mm);if(gL===null){toast('⚠ MM out of cal range');return;}}else{toast('⚠ Add calibration for accuracy');gL=(mm/10000)*shSelT.capacity_litres;}let pL=0;shSelPipes.forEach(id=>{const p=shPs.find(x=>x.id===id);if(p)pL+=p.capacity_litres;});const nL=Math.max(0,gL-pL),gMT=gL*d/1e3,nMT=nL*d/1e3,gM3=gL/1e3,gBBL=gL/158.987,fill=shSelT.capacity_litres>0?(gL/shSelT.capacity_litres*100):0;document.getElementById('stHT').textContent=shSelT.name+(shSelT.product?' — '+shSelT.product:'');document.getElementById('stGL').textContent=fmt(gL,0);document.getElementById('stNL').textContent=fmt(nL,0);document.getElementById('stMT').textContent=fmt(gMT,3);document.getElementById('stM3').textContent=fmt(gM3,2);document.getElementById('stBB').textContent=fmt(gBBL,2);document.getElementById('stNMT').textContent=fmt(nMT,3);document.getElementById('stFP').textContent=fmt(fill,1)+'%';document.getElementById('stLv').textContent=fmt(mm,0);document.getElementById('stDV').textContent=fmt(d,4);document.getElementById('stPD').textContent=pL>0?fmt(pL,0):'0';const bp=Math.min(fill,100),bc=fill>80?'var(--green)':fill>40?'var(--blue)':'var(--amber)';document.getElementById('stBF').style.width=bp+'%';document.getElementById('stBF').style.background=bc;document.getElementById('stBP').textContent=fmt(fill,1)+'%';document.getElementById('stBP').style.color=bc;document.getElementById('stRes').style.display='block';window._shR={t:shSelT,mm,d,gL,nL,gMT,nMT,gM3,gBBL,fill,pL};}
+function expSh(){const r=window._shR;if(!r){toast('Calculate first!');return;}const {jsPDF}=window.jspdf;const doc=new jsPDF();doc.setFontSize(14);doc.setFont(undefined,'bold');doc.text('SHORE TANK STOCK REPORT',14,18);doc.setFontSize(10);doc.setFont(undefined,'normal');doc.text('Date: '+new Date().toLocaleString(),14,26);const rows=[['Tank',r.t.name],['Product',r.t.product||'—'],['Capacity',fmt(r.t.capacity_litres,0)+' L'],['Level',fmt(r.mm,0)+' mm'],['Density',fmt(r.d,4)+' kg/L'],['',''],['GROSS VOLUME',fmt(r.gL,0)+' L'],['Gross MT',fmt(r.gMT,3)+' MT'],['Gross m³',fmt(r.gM3,2)+' m³'],['Gross BBL',fmt(r.gBBL,2)+' BBL'],['Pipeline Deduct',fmt(r.pL,0)+' L'],['NET VOLUME',fmt(r.nL,0)+' L'],['Net MT',fmt(r.nMT,3)+' MT'],['Fill%',fmt(r.fill,1)+'%']];let y=34;rows.forEach(([k,v])=>{if(!k){y+=3;return;}doc.setFont(undefined,'bold');doc.text(k+':',14,y);doc.setFont(undefined,'normal');doc.text(String(v),80,y);y+=7;});doc.save(`Stock_${r.t.name}_${new Date().toISOString().split('T')[0]}.pdf`);toast('✓ PDF exported!');}
+// SHORE DB
+function renShTL(){const el=document.getElementById('shTL');if(!el)return;if(!shTs.length){el.innerHTML='<div class="empty">No shore tanks yet.</div>';return;}el.innerHTML=shTs.map(t=>`<div class="dbi"><div class="dbin">🛢 ${t.name}</div><div class="dbis">${t.product||'No product'} · ${fmt(t.capacity_litres,0)} L</div><div class="dbac"><button class="bsm bgh" onclick="switchSh('c');document.getElementById('calTS').value='${t.id}';loadCal()">📏 Calibration</button><button class="bsm brs" onclick="delShT('${t.id}')">✕</button></div></div>`).join('');}
+function renPpL(){const el=document.getElementById('ppL');if(!el)return;if(!shPs.length){el.innerHTML='<div class="empty">No pipelines yet.</div>';return;}el.innerHTML=shPs.map(p=>{const t=shTs.find(x=>x.id===p.connected_tank_id);return`<div class="dbi"><div class="dbin">🔧 ${p.name}</div><div class="dbis">${fmt(p.capacity_litres,0)} L${t?' · '+t.name:''}</div><div class="dbac"><button class="bsm brs" onclick="delPp('${p.id}')">✕</button></div></div>`;}).join('');}
+async function addShT(){const n=document.getElementById('nShN').value.trim(),pd=document.getElementById('nShPd').value.trim()||null,c=parseFloat(document.getElementById('nShC').value);if(!n||!c){toast('⚠ Enter name and capacity');return;}const r=await SB.ins('shore_tanks',{name:n,product:pd,capacity_litres:c});if(r){shTs.push(r[0]);['nShN','nShPd','nShC'].forEach(id=>document.getElementById(id).value='');renShTL();popShSel();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function addPp(){const n=document.getElementById('nPpN').value.trim(),c=parseFloat(document.getElementById('nPpC').value),tid=document.getElementById('nPpT').value||null;if(!n||!c){toast('⚠ Enter name and capacity');return;}const r=await SB.ins('shore_pipelines',{name:n,capacity_litres:c,connected_tank_id:tid});if(r){shPs.push(r[0]);['nPpN','nPpC'].forEach(id=>document.getElementById(id).value='');document.getElementById('nPpT').value='';renPpL();toast('✓ Saved!');}else toast('⚠ Save failed');}
+async function delShT(id){if(!confirm('Delete tank and calibration?'))return;await SB.del('shore_tanks',`id=eq.${id}`);shTs=shTs.filter(t=>t.id!==id);delete shCal[id];renShTL();popShSel();toast('Deleted.');}
+async function delPp(id){if(!confirm('Delete?'))return;await SB.del('shore_pipelines',`id=eq.${id}`);shPs=shPs.filter(p=>p.id!==id);renPpL();toast('Deleted.');}
+// CALIBRATION
+async function loadCal(){const tid=document.getElementById('calTS').value;if(!tid){document.getElementById('calTC').style.display='none';return;}const pts=await SB.get('shore_tank_calibration',`tank_id=eq.${tid}&order=mm.desc`);shCal[tid]=pts;renCal(tid,pts);}
+function renCal(tid,pts){const t=shTs.find(x=>x.id===tid),card=document.getElementById('calTC');if(!pts.length){card.style.display='none';return;}card.style.display='block';document.getElementById('calTT').textContent=(t?t.name:'Tank')+' — '+pts.length+' pts';document.getElementById('calTB').innerHTML=`<table class="ctbl"><thead><tr><th>Level (mm)</th><th>Volume (L)</th><th></th></tr></thead><tbody>${pts.map(p=>`<tr><td>${fmt(p.mm,0)}</td><td>${fmt(p.litres,0)}</td><td><button onclick="delCalPt('${p.id}','${tid}')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px">✕</button></td></tr>`).join('')}</tbody></table>`;}
+async function addCalPt(){const tid=document.getElementById('calTS').value;if(!tid){toast('⚠ Select tank');return;}const mm=parseFloat(document.getElementById('calMM').value),l=parseFloat(document.getElementById('calL').value);if(isNaN(mm)||isNaN(l)){toast('⚠ Enter mm and litres');return;}const r=await SB.ins('shore_tank_calibration',{tank_id:tid,mm,litres:l});if(r){if(!shCal[tid])shCal[tid]=[];shCal[tid].push(r[0]);shCal[tid].sort((a,b)=>b.mm-a.mm);renCal(tid,shCal[tid]);['calMM','calL'].forEach(id=>document.getElementById(id).value='');toast('✓ Added!');}else toast('⚠ Save failed');}
+async function bulkCal(){const tid=document.getElementById('calTS').value;if(!tid){toast('⚠ Select tank');return;}const raw=document.getElementById('calBulk').value.trim();if(!raw){toast('⚠ Paste data');return;}const rows=raw.split('\n').filter(l=>l.trim()).map(l=>{const p=l.trim().split(/[\t,;]+/);if(p.length>=2){const mm=parseFloat(p[0]),litres=parseFloat(p[1]);if(!isNaN(mm)&&!isNaN(litres))return{tank_id:tid,mm,litres};}return null;}).filter(Boolean);if(!rows.length){toast('⚠ No valid data');return;}let ok=0;for(const row of rows){const r=await SB.ins('shore_tank_calibration',row);if(r)ok++;}document.getElementById('calBulk').value='';await loadCal();toast(`✓ ${ok} pts imported!`);}
+async function delCalPt(id,tid){await SB.del('shore_tank_calibration',`id=eq.${id}`);if(shCal[tid])shCal[tid]=shCal[tid].filter(p=>p.id!==id);renCal(tid,shCal[tid]||[]);toast('Deleted.');}
+async function clearCal(){const tid=document.getElementById('calTS').value;if(!tid||!confirm('Clear all?'))return;await SB.del('shore_tank_calibration',`tank_id=eq.${tid}`);shCal[tid]=[];renCal(tid,[]);toast('Cleared.');}
+// INIT
+const td=new Date().toISOString().split('T')[0];['iED','vED','uDt'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=td;});
+swMain('iso');loadAll();
+</script></body></html>
